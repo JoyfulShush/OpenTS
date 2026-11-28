@@ -35,7 +35,7 @@
 #include "coord.h"
 #include "special.h"
 #include "target.h"
-
+#include "options.h"
 #include "anim.hh"
 #include "house.hh"
 #include "mission.hh"
@@ -114,6 +114,7 @@ class EventClass
 			GRANT_CONTROL,		// Grant or withdraw shared control of the sender's units.
 			CHAT_PROOF,			// A chat line's fingerprint. Reserved: nothing sends it, and executing it changes nothing.
 			SELECTED,			// The owner selected the object, which springs its tag's "selected by player" event.
+			PLAYER_OPTIONS,		// Options that are player-specific that changes gameplay that all machines should be aware of.
 
 			LAST_EVENT,			// one past the last event
 		};
@@ -259,6 +260,8 @@ class EventClass
 				unsigned char Digest[16];
 			} ChatProof;
 
+			OptionsClass::PlayerOptions PlayerOptions;
+
 		} Data;
 
 		//-------------- Constructors ---------------------
@@ -280,6 +283,7 @@ class EventClass
 		EventClass(int index, unsigned char type, int id, Cell const & cell);
 		EventClass(int index, AnimType anim, HousesType owner, Coord const & coord);
 		EventClass(int index, unsigned char type, void *ptr, unsigned int size);
+		EventClass(int index, OptionsClass::PlayerOptions const & options);
 
 		// Why a received event was refused; each value has a log name in event.cpp.
 		enum class RejectReason : unsigned int {
@@ -380,5 +384,6 @@ class EventClass
 		void Execute_NETWORK_REPORT(void);
 		void Execute_GRANT_CONTROL(void);
 		void Execute_SELECTED(void);
+		void Execute_PLAYER_OPTIONS(void);
 };
 #pragma pack(pop)

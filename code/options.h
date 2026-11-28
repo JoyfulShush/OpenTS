@@ -237,7 +237,19 @@ class OptionsClass {
 		KeyNumType KeyQueueMove1;
 		KeyNumType KeyQueueMove2;
 
-		bool BitmapSystemFont;
+		bool BitmapSystemFont;		
+
+		// Synced options that need to be communicated with all other players
+		struct PlayerOptions {
+				bool IsPauseRepairs;
+		};
+
+		PlayerOptions Get_Player_Options(void) const;
+
+		/*
+		 * Should building repairs be paused instead of stopped when the player has insufficient funds?
+		 */
+		bool IsPauseRepairs;		
 
 	private:
 

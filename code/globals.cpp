@@ -359,6 +359,7 @@ HouseClass * PlayerPtr;
 std::deque<EventClass> OutList;
 std::deque<EventClass> DoList;
 
+bool LocalPlayerPreferencesSent;
 
 /***************************************************************************
 **	These are arrays/lists of trigger pointers for each cell & the houses.

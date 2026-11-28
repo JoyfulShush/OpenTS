@@ -201,6 +201,7 @@ extern DynamicVectorClass<AbstractTypeClass *>			AbstractTypes;
 
 extern std::deque<EventClass>							OutList;
 extern std::deque<EventClass>							DoList;
+extern bool												LocalPlayerPreferencesSent;
 
 extern DynamicVectorClass<ObjectClass *>				CurrentObject;
 extern DynamicVectorClass<TagClass *>					LogicTags;

@@ -1186,6 +1186,8 @@ void Clear_Scenario(void)
 
 	Scen->UniqueID = 1000 * 1000;
 
+	LocalPlayerPreferencesSent = false;
+
 	Set_Speech_State(true);
 }
 

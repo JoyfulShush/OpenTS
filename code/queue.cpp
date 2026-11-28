@@ -76,7 +76,7 @@
 #include "always.h"
 
 #include "queue.h"
-
+#include "goptions.h"
 #include "_keyboar.h"
 #include "_logic.h"
 #include "_map.h"
@@ -522,6 +522,11 @@ void Queue_AI(void)
 	if (Frame >= 0 && Session.CommProtocol == COMM_PROTOCOL_MULTI_E_COMP
 		&& Session.Is_Network_Game()) {
 		Session.Advance_Network_Timing(static_cast<unsigned int>(Frame));
+	}
+
+	if (!LocalPlayerPreferencesSent) {
+		OutList.push_back(EventClass(PlayerPtr->HeapID, Options.Get_Player_Options()));
+		LocalPlayerPreferencesSent = true;
 	}
 
 	switch (Session.Type) {

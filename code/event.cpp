@@ -739,6 +739,38 @@ EventClass::EventClass(int index, unsigned char type, void * ptr, unsigned int s
 
 
 /***********************************************************************************************
+ * EventClass::EventClass -- construct a player options event                                  *
+ *                                                                                             *
+ * INPUT:                                                                                      *
+ *      ptr      ptr to data associated with this event                                        *
+ *                                                                                             *
+ * OUTPUT:                                                                                     *
+ *      none.                                                                                  *
+ *                                                                                             *
+ * WARNINGS:                                                                                   *
+ *      none.                                                                                  *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   11/10/1995 BRR : Created.                                                                 *
+ *=============================================================================================*/
+EventClass::EventClass(int index, OptionsClass::PlayerOptions const & options) : EventClass()
+{
+	DebugString("Adding event %s\n", EventNames[EventClass::PLAYER_OPTIONS]);
+
+	if (index >= 0) {
+		ID = index;
+		Type = PLAYER_OPTIONS;		
+		Data.PlayerOptions = options;
+		Frame = ::Frame;
+	} else {
+		ID = -1;
+		Type = EMPTY;
+		Frame = ::Frame;
+	}
+}
+
+
+/***********************************************************************************************
  * EventClass::Execute -- Execute a queued command.                                            *
  *                                                                                             *
  *    This routine executes an event. The even must already have been confirmed by any         *
@@ -795,6 +827,8 @@ void EventClass::Execute(void)
 		case NETWORK_REPORT: Execute_NETWORK_REPORT(); break;
 		case GRANT_CONTROL: Execute_GRANT_CONTROL(); break;
 		case SELECTED:      Execute_SELECTED(); break;
+		case PLAYER_OPTIONS: Execute_PLAYER_OPTIONS();
+			break;
 		default:            break;
 	}
 }
@@ -1622,4 +1656,15 @@ void EventClass::Execute_SELECTED(void)
 	if (techno->Tag != NULL) {
 		techno->Tag->Spring(TEVENT_SELECTED, techno);
 	}
+}
+
+
+void EventClass::Execute_PLAYER_OPTIONS(void)
+{
+	HouseClass * house = Houses[ID];
+	if (house == nullptr) {
+		return;
+	}
+
+	house->IsPauseRepairs = Data.PlayerOptions.IsPauseRepairs;
 }

@@ -713,6 +713,11 @@ class HouseClass : public AbstractClass
 		 */
 		int BaseDefenseTeamCount;
 
+		/*
+		 * Determines whether repairs are paused instead of stopped when this house has insufficient funds.
+		 */
+		bool IsPauseRepairs;
+
 		/*---------------------------------------------------------------------
 		**	Constructors, Destructors, and overloaded operators.
 		*/

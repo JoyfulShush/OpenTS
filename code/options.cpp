@@ -420,6 +420,9 @@ void OptionsClass::Load_Settings(void)
 	AutoSaveInterval = ConfigINI.Get_Int("Options", "AutoSaveInterval", AutoSaveInterval);
 	DebugString("AutoSaveInterval = %d\n", AutoSaveInterval);
 
+	IsPauseRepairs = ConfigINI.Get_Bool("Options", "PauseRepairs", IsPauseRepairs);
+	DebugString("IsPauseRepairs is %s\n", IsPauseRepairs == true ? "ON" : "OFF");
+
 	ScreenWidth = ConfigINI.Get_Int("Video", "ScreenWidth", ScreenWidth);
 	ScreenHeight = ConfigINI.Get_Int("Video", "ScreenHeight", ScreenHeight);
 	DebugString("Resolution = %d X %d\n", ScreenWidth, ScreenHeight);
@@ -626,4 +629,13 @@ void OptionsClass::Hotkey_Dialog(void)
 int OptionsClass::Get_Scroll_Method(void) const
 {
 	return(ScrollMethod);
+}
+
+
+OptionsClass::PlayerOptions OptionsClass::Get_Player_Options(void) const
+{
+	return PlayerOptions
+	{
+		.IsPauseRepairs = IsPauseRepairs
+	};
 }

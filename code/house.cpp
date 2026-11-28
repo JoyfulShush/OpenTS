@@ -1,3 +1,4 @@
+
 /*******************************************************************************
  *                                O P E N  T S
  *******************************************************************************
@@ -357,7 +358,8 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	EnemyArmorForcePrediction(0.33f),
 	EnemyAirForcePrediction(0.33f),
 	EnemyInfantryForcePrediction(0.34f),
-	PowerSurplus(0)
+	PowerSurplus(0),
+	IsPauseRepairs(false)
 {
 	int index;
 
@@ -6635,6 +6637,7 @@ void HouseClass::Compute_CRC(CRCEngine & crc) const
 	crc(EnemyAirForcePrediction);
 	crc(EnemyInfantryForcePrediction);
 	crc(PowerSurplus);
+	crc(IsPauseRepairs);
 }
 
 
@@ -6830,6 +6833,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(EnemyInfantryForcePrediction);
 	stream.Serialize(PowerSurplus);
 	stream.Serialize(SpawnWaypoint);
+	stream.Serialize(IsPauseRepairs);
 }
 
 
