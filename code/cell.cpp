@@ -5536,6 +5536,8 @@ bool CellClass::Remove_Sensor(HouseClass const * house)
 /// </summary>
 bool CellClass::Place_Tiberium(TiberiumType tib, int data)
 {
+	if (tib == TIBERIUM_NONE) return (false);
+
 	TiberiumClass * tiberium = Tiberiums[tib];
 	if (data < tiberium->FrameCount) {
 		if (Can_Tiberium_Germinate(tiberium)) {

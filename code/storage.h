@@ -9,6 +9,8 @@
 
 #pragma once
 
+#include "tiberium.hh"
+#include "vector.h"
 
 class StorageClass
 {
@@ -18,11 +20,11 @@ class StorageClass
 
 		int Get_Total_Value(void) const;
 		int Get_Total_Amount(void) const;
-		int Get_Amount(int slot) const;
-		int Increase_Amount(int amount, int slot);
-		int Decrease_Amount(int amount, int slot);
-		int First_Used_Slot(void) const;
-		int Slot_Of_Unit(int unit) const;
+		int Get_Amount(int type) const;
+		int Increase_Amount(int amount, int type);
+		int Decrease_Amount(int amount, int type);
+		int First_Used_Storage_Type(void) const;
+		int Drain_Random_Storage(int amount);
 
 		StorageClass operator+(StorageClass &that) const;
 		StorageClass operator+=(StorageClass &that);
@@ -32,9 +34,27 @@ class StorageClass
 		template<typename S>
 		void Serialize(S & stream)
 		{
-			stream.Serialize(Values);
+			stream.Serialize(StorageTypes);
 		}
 
 	private:
-		int Values[4];	// One for each Tiberium type.
+		struct StorageEntry
+		{
+			int Type;
+			int Amount;
+
+			template<typename S>
+			void Serialize(S & stream)
+			{
+				stream.Serialize(Type);
+				stream.Serialize(Amount);
+			}
+
+			bool operator==(const StorageEntry& that) const
+			{
+				return Type == that.Type;
+			}
+		};
+
+		DynamicVectorClass<StorageEntry> StorageTypes;
 };

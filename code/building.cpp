@@ -2047,7 +2047,7 @@ void BuildingClass::Do_Destruction(TechnoClass *last_contact, TechnoClass *sourc
 
 	// Spill the stored Tiberium.
 	while (Storage.Get_Total_Amount() != 0) {
-		int slot = Storage.First_Used_Slot();
+		int slot = Storage.First_Used_Storage_Type();
 		Storage.Decrease_Amount(1, slot);
 		House->Tiberium.Decrease_Amount(1, slot);
 		Coord coord = Coord_Scatter(PositionCoord, Random_Pick(CELL_LEPTON, 3 * CELL_LEPTON), true);
@@ -5231,11 +5231,11 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 					Limbo();
 
 					StorageClass *storage = &Storage;
-					int i = storage->First_Used_Slot();
+					int i = storage->First_Used_Storage_Type();
 					while (i != -1) {
 						int amount = storage->Decrease_Amount(storage->Get_Amount(i), i);
 						House->Harvested(amount, TiberiumType(i), INCOME_NONE);
-						i = storage->First_Used_Slot();
+						i = storage->First_Used_Storage_Type();
 					}
 
 					/*

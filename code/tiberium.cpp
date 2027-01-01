@@ -133,23 +133,9 @@ bool TiberiumClass::Read_INI(CCINIClass const & ini)
 }
 
 
-/// <summary>
-/// Returns null if there are already TIBERIUM_COUNT other types.
-/// </summary>
 TiberiumClass * TiberiumClass::Find_Or_Make(char const * name)
-{
-	if (Tiberiums.Count() < TIBERIUM_COUNT) {
-		return(TFind_Or_Make<TiberiumClass>(name, Tiberiums));
-	}
-
-	for (int index = 0; index < Tiberiums.Count(); index++) {
-		if (stricmp(Tiberiums[index]->IniName, name) == 0) {
-			return(Tiberiums[index]);
-		}
-	}
-
-	DebugString("[Tiberiums] %s skipped: only %d types fit.\n", name, TIBERIUM_COUNT);
-	return(NULL);
+{	
+	return(TFind_Or_Make<TiberiumClass>(name, Tiberiums));	
 }
 
 

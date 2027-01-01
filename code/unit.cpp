@@ -3211,7 +3211,7 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 					building = Map[Adjacent_Cell(PositionCell, FACING_W)].Cell_Building();
 					if (Fetch_Stage() >= Rule->HarvesterDumpRate * TICKS_PER_MINUTE) {
 						bool dumped = false;
-						int slot = Storage.First_Used_Slot();
+						int slot = Storage.First_Used_Storage_Type();
 						if (slot != -1) {
 							int amount = Storage.Decrease_Amount(1, slot);
 							if (amount > 0) {
@@ -6505,6 +6505,7 @@ void UnitClass::Spill_Tiberium(void)
 	}
 
 	int const count = std::clamp((int)((double)total / (double)Class->Capacity * 9.0), 1, (int)ARRAY_SIZE(_scatter_facing));
+	int const drain_amount = total / ARRAY_SIZE(_scatter_facing);
 	Cell center = Center_Coord().As_Cell();
 	for (int index = 0; index < count; index++) {
 		// Adjacent_Cell takes FACING_NONE for northwest.
@@ -6512,8 +6513,8 @@ void UnitClass::Spill_Tiberium(void)
 		Cell cell = facing == FACING_NONE ? center : Adjacent_Cell(center, facing);
 
 		// Each cell stands for an equal part of the load and gets the type in the middle of it.
-		int const slot = Storage.Slot_Of_Unit((2 * index + 1) * total / (2 * count));
-		Map[cell].Place_Tiberium((TiberiumType)slot, Scen->RandomNumber(0, 2));
+		int const tiberium_type = Storage.Drain_Random_Storage(drain_amount);
+		Map[cell].Place_Tiberium((TiberiumType)tiberium_type, Scen->RandomNumber(0, 2));
 	}
 }
 

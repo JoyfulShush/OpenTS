@@ -1690,7 +1690,7 @@ void HouseClass::Spend_Money(int money)
 				BuildingClass * b = Buildings[index];
 				if (b && b->House == this) {
 					while (b->Storage.Get_Total_Amount() > 0 && deficit > 0) {
-						int slot = b->Storage.First_Used_Slot();
+						int slot = b->Storage.First_Used_Storage_Type();
 						while (true) {
 							if (b->Storage.Get_Amount(slot) <= 0) {
 								break;
@@ -6152,11 +6152,11 @@ void HouseClass::Tracking_Active_Remove(TechnoClass * techno, bool bycapture)
 				Capacity -= bptr->Class->Capacity;
 				if (bycapture) {
 					StorageClass *storage = &bptr->Storage;
-					int i = storage->First_Used_Slot();
+					int i = storage->First_Used_Storage_Type();
 					while (i != -1) {
 						int amount = storage->Decrease_Amount(0x7FFFFFFF, i);
 						Harvested(amount, TiberiumType(i), INCOME_NONE);
-						i = storage->First_Used_Slot();
+						i = storage->First_Used_Storage_Type();
 					}
 				} else {
 					Tiberium -= bptr->Storage;
