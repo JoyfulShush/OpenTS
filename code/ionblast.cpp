@@ -27,10 +27,12 @@
 #include "goptions.h"
 #include "infantry.h"
 #include "rules.h"
+#include "savestream.h"
 #include "tactical.h"
 #include "unit.h"
 #include "vector.h"
 #include "vector3.h"
+#include "warhead.h"
 #include "zbuffer.h"
 
 #include <algorithm>
@@ -94,20 +96,31 @@ void IonBlastClass::AI(void)
 		Coord coord;
 
 		if (Map[Position].Land_Type() == LAND_WATER) {
-			new AnimClass(Rule->SplashList[Rule->SplashList.Count() - 1], Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
+			if (Rule->SplashList.Count() > 0) {
+				new AnimClass(Rule->SplashList[Rule->SplashList.Count() - 1], Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
+			}
 		} else {
-			new AnimClass(Rule->IonBlast, Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
+			if (Rule->IonBlast != NULL) {
+				new AnimClass(Rule->IonBlast, Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
+			}
 		}
-		new AnimClass(Rule->IonBeam, Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
-
-		if (Map[Position].IsUnderBridge) {
-			coord.X = Position.X;
-			coord.Z = BRIDGE_LEPTON_HEIGHT + Position.Z;
-			coord.Y = Position.Y;
-			Explosion_Damage(coord, Rule->IonCannonDamage, NULL, Rule->IonCannonWarhead, true);
+		if (Rule->IonBeam != NULL) {
+			new AnimClass(Rule->IonBeam, Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
 		}
 
-		Explosion_Damage(Position, Rule->IonCannonDamage, NULL, Rule->IonCannonWarhead, true);
+		bool isbridge = Map[Position].IsUnderBridge;
+		bool cell_spread = Rule->IonCannonWarhead != NULL && Rule->IonCannonWarhead->CellSpread >= 0;
+		coord = Position + Coord(0, 0, BRIDGE_LEPTON_HEIGHT);
+
+		if (isbridge && cell_spread) {
+			Explosion_Damage(Position, Rule->IonCannonDamage, NULL, Rule->IonCannonWarhead, true, &coord);
+			Explosion_Damage(coord, Rule->IonCannonDamage, NULL, Rule->IonCannonWarhead, true, &Position);
+		} else {
+			if (isbridge) {
+				Explosion_Damage(coord, Rule->IonCannonDamage, NULL, Rule->IonCannonWarhead, true);
+			}
+			Explosion_Damage(Position, Rule->IonCannonDamage, NULL, Rule->IonCannonWarhead, true);
+		}
 		Combat_Lighting(Position, Rule->IonCannonDamage, Rule->IonCannonWarhead, false);
 	}
 
@@ -309,6 +322,22 @@ void IonBlastClass::Delete_All(void)
 {
 	while (IonBlasts.Count()) {
 		delete IonBlasts[0];
+	}
+}
+
+
+void IonBlastClass::Serialize(SaveStreamClass & stream)
+{
+	int count = IonBlasts.Count();
+	stream.Serialize(count);
+
+	for (int i = 0; i < count && !stream.Was_Error(); i++) {
+		if (stream.Is_Loading()) {
+			// The constructor adds it to IonBlasts.
+			new IonBlastClass(COORD_NONE);
+		}
+		stream.Serialize(IonBlasts[i]->Position);
+		stream.Serialize(IonBlasts[i]->Lifetime);
 	}
 }
 
